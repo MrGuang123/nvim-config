@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在浏览器里完成一关 Neovim 场景任务，或练习快捷键问答。">
+  <meta name="color-scheme" content="dark">
+  <title>练习场 · nvim-ytg</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./practice.css">
+  <link rel="stylesheet" href="./orders.css">
+  <script src="./catalog-data.js" defer></script>
+  <script src="./practice-review.js" defer></script>
+  <script src="./orders-daily.js" defer></script>
+  <script src="./orders-daily-worker.js" defer></script>
+  <script src="./orders-ops.js" defer></script>
+  <script src="./orders-ops-ci.js" defer></script>
+  <script src="./orders-ops-containers.js" defer></script>
+  <script src="./orders-ops-git.js" defer></script>
+  <script src="./orders-ops-shell.js" defer></script>
+  <script src="./orders-project.js" defer></script>
+  <script src="./orders-runtime.js" defer></script>
+  <script src="./orders-markdown.js" defer></script>
+  <script src="./orders-guides.js" defer></script>
+  <script src="./orders.js" defer></script>
+  <script src="./practice.js" defer></script>
+</head>
+<body>
+  <main class="practice">
+    <header class="practice-header">
+      <div>
+        <a class="back-link" href="./index.html">nvim-ytg / 快捷键速查</a>
+        <h1>练习场</h1>
+      </div>
+      <div class="practice-header-actions">
+        <div class="practice-tabs" role="group" aria-label="选择玩法">
+          <button type="button" aria-pressed="true" aria-controls="quiz">快捷键问答</button>
+          <button type="button" aria-pressed="false" aria-controls="mission">事故关</button>
+          <button type="button" aria-pressed="false" aria-controls="order-workshop">订单项目</button>
+        </div>
+        <button type="button" class="clear-button theme-toggle" data-theme-toggle>主题：Solarized</button>
+      </div>
+    </header>
+
+    <section id="order-workshop" hidden aria-label="订单项目练习">
+      <div class="order-missions" role="group" aria-label="选择订单工单">
+        <button type="button" data-order-level="orders" aria-pressed="true">订单状态筛选</button>
+        <button type="button" data-order-level="docs" aria-pressed="false">接口使用手册</button>
+        <label class="order-daily-picker">日常开发工单 <select id="order-daily-select"><option value="">选择工单</option></select></label>
+        <label class="order-daily-picker">发布与故障工单 <select id="order-ops-select"><option value="">选择工单与变体</option></select></label>
+      </div>
+      <div class="order-grid">
+        <div class="order-main">
+          <section class="order-card" aria-label="项目工作区">
+            <div class="order-toolbar">
+              <strong>order-desk</strong>
+              <button type="button" id="order-pick">查文件</button>
+              <button type="button" id="order-grep">搜内容</button>
+              <button type="button" id="order-split">分屏</button>
+              <button type="button" id="order-terminal">终端</button>
+              <button type="button" id="order-ex">编辑器命令</button>
+              <button type="button" id="order-diff">差异与评审</button>
+            </div>
+            <div class="order-editor-grid">
+              <nav id="order-tree" aria-label="项目文件"></nav>
+              <div class="order-editors">
+                <section class="order-pane">
+                  <p class="order-file"><strong id="order-file"></strong> <span id="order-mode"></span></p>
+                  <textarea id="order-code" aria-label="项目编辑器" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" readonly maxlength="24000"></textarea>
+                </section>
+                <section id="order-second" class="order-pane" hidden>
+                  <label class="order-file">参考文件 <select id="order-compare"></select></label>
+                  <pre id="order-compare-code" tabindex="0"></pre>
+                </section>
+              </div>
+            </div>
+            <div class="order-toolbar order-editor-actions">
+              <button id="order-edit">编辑</button>
+              <button id="order-save">保存</button>
+              <button id="order-undo">撤销</button>
+              <button id="order-location">复制位置</button>
+              <button id="order-render-doc">Markdown 预览</button>
+            </div>
+            <p id="order-notice" class="order-notice" role="status"></p>
+          </section>
+          <section class="order-card order-preview-card" aria-labelledby="order-preview-heading">
+            <div class="order-toolbar">
+              <h3 id="order-preview-heading">应用预览</h3>
+              <button id="order-open-orders">订单</button>
+              <button id="order-open-customers">客户</button>
+              <button id="order-refresh">刷新</button>
+              <a id="order-share">打开分享链接</a>
+            </div>
+            <form id="order-url-form" class="order-url">
+              <label for="order-url">项目 URL</label>
+              <input id="order-url" spellcheck="false" autocomplete="off">
+              <button>打开</button>
+            </form>
+            <div id="order-probes" class="order-toolbar" hidden></div>
+            <div id="order-preview" aria-live="polite"></div>
+          </section>
+        </div>
+        <aside class="order-card order-ticket">
+          <h2 id="order-title"></h2>
+          <p id="order-ticket"></p>
+          <ol id="order-steps"></ol>
+          <div id="order-task" aria-live="polite"></div>
+          <div class="order-toolbar">
+            <button id="order-hint">展开下一层提示</button>
+            <button id="order-guide-next" hidden>继续调查</button>
+          </div>
+          <details>
+            <summary>编辑器按键与终端命令</summary>
+            <p>聚焦编辑器。普通模式 i 编辑，Esc 或 Ctrl+c 退出插入，Ctrl+s 或空格 w 或 :w 保存，u 撤销。用 ;f / ;r / ;; / / 查找和恢复搜索，gd / gr 查项目导出符号，Ctrl+o 返回。sv 分屏，sh / sl 切换，: 打开命令栏。组件关可用空格 c r 重命名共享组件符号。Ctrl+/ 打开终端，;e 查看最近运行结果，空格 d v 或 ;g 打开评审。</p>
+            <p id="order-shell-help">终端支持 pwd、ls、cat、npm test、npm test -- status、npm run docs、curl、git status、git diff、git diff --cached 和 clear。</p>
+            <div id="order-sources" hidden></div>
+          </details>
+          <div class="order-toolbar">
+            <button type="button" id="order-checkpoint">恢复检查点</button>
+            <button type="button" id="order-reset">重开本关</button>
+            <button type="button" id="order-variant" hidden>换变体重玩</button>
+          </div>
+        </aside>
+      </div>
+      <dialog id="order-terminal-panel" class="order-dialog" aria-labelledby="order-shell-heading">
+        <div class="order-toolbar"><h3 id="order-shell-heading">终端 · /order-desk</h3><button data-close-order-dialog>收起</button></div>
+        <pre id="order-log" tabindex="0" role="log" aria-live="polite"></pre>
+        <form id="order-shell" class="order-url">
+          <label for="order-command">$</label>
+          <input id="order-command" autocomplete="off" spellcheck="false" placeholder="npm test">
+          <button>执行</button>
+        </form>
+        <div class="order-toolbar">
+          <button id="order-ops-probe" hidden>查看当前案例</button>
+          <button data-order-command="npm test">运行测试</button>
+          <button data-order-command="npm run docs">验证文档</button>
+          <button data-order-command="git status">Git 状态</button>
+        </div>
+      </dialog>
+      <dialog id="order-ex-panel" class="order-dialog" aria-labelledby="order-ex-heading">
+        <div class="order-toolbar"><h3 id="order-ex-heading">沙盒编辑器命令</h3><button data-close-order-dialog>关闭</button></div>
+        <form id="order-ex-form" class="order-url">
+          <label for="order-ex-input">命令</label>
+          <input id="order-ex-input" placeholder=":w 或 :w /tmp/orders.conf" autocomplete="off" spellcheck="false">
+          <button>执行</button>
+        </form>
+        <p id="order-ex-status" role="status"></p>
+      </dialog>
+      <dialog id="order-search-panel" class="order-dialog" aria-labelledby="order-search-heading">
+        <div class="order-toolbar"><h3 id="order-search-heading"></h3><button data-close-order-dialog>关闭</button></div>
+        <input id="order-search" aria-label="查找内容或文件" autocomplete="off" spellcheck="false">
+        <div id="order-search-results"></div>
+      </dialog>
+      <dialog id="order-review-panel" class="order-dialog" aria-labelledby="order-review-heading">
+        <div class="order-toolbar"><h3 id="order-review-heading">差异与评审</h3><button data-close-order-dialog>关闭</button></div>
+        <p id="order-review-feedback" role="status"></p>
+        <div id="order-changes"></div>
+        <form id="order-review-form" class="order-url">
+          <label for="order-message">评审说明</label>
+          <input id="order-message" autocomplete="off" required maxlength="160">
+          <button class="primary-button">提交评审</button>
+        </form>
+      </dialog>
+      <dialog id="order-rename-panel" class="order-dialog" aria-labelledby="order-rename-heading">
+        <div class="order-toolbar"><h3 id="order-rename-heading">重命名订单行组件符号</h3><button data-close-order-dialog>关闭</button></div>
+        <form id="order-rename-form" class="order-url">
+          <label for="order-rename-name">新符号名</label>
+          <input id="order-rename-name" autocomplete="off" spellcheck="false" required>
+          <button>写入缓冲区</button>
+        </form>
+        <p id="order-rename-status" role="status"></p>
+      </dialog>
+      <dialog id="order-reset-panel" class="order-dialog" aria-labelledby="order-reset-heading">
+        <h3 id="order-reset-heading"></h3>
+        <p id="order-reset-detail"></p>
+        <div class="order-toolbar">
+          <button data-close-order-dialog>继续练习</button>
+          <button id="order-reset-confirm" class="primary-button">确认</button>
+        </div>
+      </dialog>
+      <dialog id="order-doc-panel" class="order-dialog" aria-labelledby="order-doc-heading">
+        <div class="order-toolbar"><h3 id="order-doc-heading">Markdown 预览 · 已保存</h3><button data-close-order-dialog>关闭</button></div>
+        <article id="order-doc-body"></article>
+      </dialog>
+    </section>
+
+    <section id="mission" hidden class="mission-grid" aria-labelledby="mission-title">
+      <div id="game-screen" class="workbench" tabindex="0" aria-label="模拟 Neovim 编辑器，聚焦后可使用快捷键">
+        <div class="workbench-bar">
+          <span class="workbench-path">release-desk <span id="file-name">README.md</span></span>
+          <span id="mode" class="mode">普通</span>
+        </div>
+        <div id="game-body" class="game-body">
+          <div id="code" class="code" aria-label="文件内容"></div>
+          <div id="game-overlay" class="game-overlay" hidden>
+            <section class="game-panel" aria-labelledby="panel-title">
+              <h3 id="panel-title"></h3>
+              <div id="panel-content"></div>
+            </section>
+          </div>
+        </div>
+        <form id="editor-command" class="editor-command" hidden>
+          <span id="editor-command-prefix" aria-hidden="true"></span>
+          <input id="editor-command-input" type="text" autocomplete="off" spellcheck="false" aria-label="文件内搜索">
+        </form>
+        <div class="game-status">
+          <span id="file-status"></span>
+          <span id="game-keys"></span>
+        </div>
+      </div>
+
+      <aside class="mission-card">
+        <h2 id="mission-title">会话刷新陷入循环</h2>
+        <p>客服收到多起反馈。用户回到旧页面时，会话刷新请求反复出现，页面一直转圈。值班同事留下了复现记录。</p>
+        <ol id="mission-steps" class="mission-steps"></ol>
+        <div id="current-task" class="current-task guide-card" aria-live="polite"></div>
+        <button id="mission-hint-button" class="practice-button" type="button" hidden aria-expanded="false" aria-controls="mission-hint">查看提示</button>
+        <p id="mission-hint" class="hint" hidden></p>
+        <div class="mission-actions">
+          <button id="reset-mission" class="practice-button" type="button">重开关卡</button>
+          <button id="incident-review" class="practice-button" type="button" hidden>复练本关技巧</button>
+          <button id="focus-game" class="primary-button" type="button">聚焦编辑器</button>
+        </div>
+        <details class="input-help">
+          <summary>组合键备用输入</summary>
+          <div>
+            <button type="button" class="practice-button" data-game-key="Ctrl+s">Ctrl+s</button>
+            <button type="button" class="practice-button" data-game-key="Ctrl+c">Ctrl+c</button>
+            <button type="button" class="practice-button" data-game-key="Ctrl+/">Ctrl+/</button>
+          </div>
+        </details>
+      </aside>
+      <p class="practice-note">本关的文件、测试和 Git 仓库在页面内模拟。</p>
+    </section>
+
+    <section id="quiz" class="quiz-layout" aria-label="快捷键问答">
+      <div class="quiz-main">
+        <div class="quiz-card" id="quiz-card">
+          <header class="quiz-header">
+            <div id="quiz-meta" class="quiz-meta"></div>
+            <span id="quiz-progress"></span>
+          </header>
+          <h2 id="quiz-title"></h2>
+          <p id="quiz-context"></p>
+          <div id="quiz-choices" class="quiz-actions" hidden></div>
+          <div id="quiz-capture" tabindex="0" aria-label="按下快捷键作答" aria-describedby="quiz-key-help">
+            <span id="quiz-key-help">点击这里，然后按下快捷键</span>
+            <output id="quiz-keys" aria-label="已输入的按键"></output>
+          </div>
+          <form id="quiz-command" class="quiz-command" hidden>
+            <span aria-hidden="true">:</span>
+            <label class="visually-hidden" for="quiz-command-input">Ex 命令</label>
+            <input id="quiz-command-input" type="text" autocomplete="off" spellcheck="false" placeholder="ToggleTheme">
+            <button class="practice-button" type="submit">提交</button>
+          </form>
+          <div id="quiz-fallbacks" class="quiz-fallbacks" hidden></div>
+          <p id="quiz-feedback" class="quiz-feedback" role="status" aria-atomic="true"></p>
+          <div class="quiz-actions">
+            <button class="practice-button" type="button" id="quiz-hint">提示</button>
+            <button class="primary-button" type="button" id="quiz-next" hidden>下一题</button>
+          </div>
+          <details class="input-help" id="quiz-fallback-text">
+            <summary>文字作答</summary>
+            <form id="quiz-form">
+              <label for="quiz-answer">例如 空格 d v、;f、Ctrl+w c 或 :ToggleTheme</label>
+              <div>
+                <input id="quiz-answer" type="text" autocomplete="off" spellcheck="false" maxlength="80">
+                <button class="practice-button" type="submit">提交</button>
+              </div>
+            </form>
+          </details>
+        </div>
+        <section id="quiz-result" class="quiz-card" aria-labelledby="quiz-result-title" hidden>
+          <h2 id="quiz-result-title">本轮结束</h2>
+          <p id="quiz-score"></p>
+          <ul id="quiz-review"></ul>
+          <div class="quiz-actions">
+            <button class="practice-button" type="button" id="quiz-retry">重练错题</button>
+            <button class="primary-button" type="button" id="quiz-reset">再来一轮</button>
+          </div>
+        </section>
+      </div>
+      <aside class="quiz-library" aria-label="题库">
+        <form id="quiz-settings" class="quiz-settings">
+          <p class="quiz-group-label" id="quiz-count-label">每组题数</p>
+          <div class="quiz-count-options" role="group" aria-labelledby="quiz-count-label">
+            <button type="button" data-quiz-count="10">10</button>
+            <button type="button" data-quiz-count="20">20</button>
+            <button type="button" data-quiz-count="36">36</button>
+            <button type="button" data-quiz-count="all">全部</button>
+          </div>
+          <label class="quiz-custom-count">自定义
+            <input id="quiz-count-input" type="number" min="1" step="1" inputmode="numeric" aria-label="自定义每组题数">
+          </label>
+          <label class="quiz-random"><input id="quiz-random" type="checkbox" checked> 随机出题</label>
+          <button type="button" class="practice-button" id="quiz-reshuffle">换一组</button>
+        </form>
+        <nav id="quiz-decks" aria-label="选择题库"></nav>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+WRN 2026-11-28T18:51:07.332 ?.88283    server_start:197: Failed to start server: operation not permitted: /var/folders/52/ytdr425n69x4y05j48qq1m680000gp/T/nvim.ytg/lh3J96/nvim.88283.0
+WRN 2026-11-28T18:51:13.249 ?.88362    server_start:197: Failed to start server: operation not permitted: /var/folders/52/ytdr425n69x4y05j48qq1m680000gp/T/nvim.ytg/3UGrOG/nvim.88362.0

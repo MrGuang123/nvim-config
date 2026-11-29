@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>订单练习运行器</title>
+</head>
+<body>
+<script>
+  window.addEventListener("message", (event) => {
+    const [reply] = event.ports;
+    if (event.source !== window.parent || !reply) return;
+    const { worker: source, ...input } = event.data;
+    const blob = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+    let worker;
+    try { worker = new Worker(blob); }
+    catch (error) {
+      URL.revokeObjectURL(blob);
+      reply.postMessage({ error: error.message });
+      reply.close();
+      return;
+    }
+    const finish = (result) => {
+      clearTimeout(timer);
+      worker.terminate();
+      URL.revokeObjectURL(blob);
+      reply.postMessage(result);
+      reply.close();
+    };
+    const timer = setTimeout(() => finish({ error: "执行超过 2 秒，已终止。检查循环后再运行。" }), 2000);
+    worker.onmessage = ({ data }) => finish(data);
+    worker.onerror = (error) => finish({ error: error.message || "Worker 无法启动" });
+    worker.postMessage(input);
+  });
+</script>
+</body>
+</html>
