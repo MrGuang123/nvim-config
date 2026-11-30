@@ -21,3 +21,19 @@ vim.api.nvim_create_user_command("ToggleTheme", function()
   vim.fn.writefile({ next_theme }, theme_file)
   vim.notify("已切换主题：" .. next_theme)
 end, { desc = "在 solarized-osaka 与 tokyonight-storm 间切换主题" })
+
+-- Dojo 练习游戏的入口。游戏代码在 lua/dojo/，输入 :Dojo 时才加载。
+vim.api.nvim_create_user_command("Dojo", function(opts)
+	require("dojo").command(opts.fargs)
+end, {
+	nargs = "*",
+	complete = function(...)
+		return require("dojo").complete(...)
+	end,
+	desc = "打开 Neovim 练习游戏",
+})
+
+-- 执行过 :Dojo track on 才会有这个标记文件，有它才加载日常统计
+if vim.uv.fs_stat(vim.fn.stdpath("state") .. "/dojo/track-on") then
+	require("dojo.track").setup()
+end
