@@ -43,7 +43,7 @@ function M.daily(data, day)
 	local ids = chosen and chosen.levels or generator:sample(playable(engine.ids(), data), 3)
 	local seeds = {}
 	for i = 1, #ids do
-		seeds[i] = generator:int(1, 2147483647)
+		seeds[i] = generator:seed()
 	end
 	return ids, seeds
 end

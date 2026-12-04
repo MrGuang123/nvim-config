@@ -20,7 +20,7 @@ local function open_panel(title, choices, text)
 	win = panel
 end
 
-local function choose_chapter(number)
+function M.chapter(number)
 	local chapter = engine.chapter(number)
 	local save = store.load()
 	local choices = {}
@@ -77,7 +77,7 @@ function M.open()
 			choices[#choices + 1] = {
 				title,
 				function()
-					choose_chapter(n)
+					M.chapter(n)
 				end,
 			}
 		else

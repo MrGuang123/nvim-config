@@ -1,9 +1,13 @@
 local M = {}
 local methods = {}
 local modulus = 4294967296
+local seed_min, seed_max = 100000, 999999
+local sequence = 0
 
 function M.seed()
-	return tonumber(vim.uv.hrtime() % modulus)
+	sequence = sequence + 1
+	local mixed = (tonumber(vim.uv.hrtime() % modulus) + sequence * 2654435761) % modulus
+	return M.new(mixed):seed()
 end
 
 function M.new(seed)
@@ -22,6 +26,10 @@ function methods:int(low, high)
 	n = bit.bxor(n, bit.lshift(n, 5))
 	self.state = n
 	return low + (n % modulus) % (high - low + 1)
+end
+
+function methods:seed()
+	return self:int(seed_min, seed_max)
 end
 
 function methods:pick(items)

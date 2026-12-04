@@ -294,6 +294,18 @@ local function settlement(ctx)
 				end,
 			}
 		end
+		actions[#actions + 1] = {
+			"返回本章关卡列表",
+			function()
+				local chapter = ctx.level.chapter
+				teardown(ctx)
+				if chapter then
+					require("dojo.menu").chapter(chapter)
+				else
+					require("dojo.menu").open()
+				end
+			end,
+		}
 	end
 	if ctx.level.id == "8-B" and ctx.result.passed then
 		actions[#actions + 1] = {
@@ -382,7 +394,7 @@ local function listen(ctx)
 	local function events(event, callback)
 		api.nvim_create_autocmd(event, { group = ctx.group, callback = callback })
 	end
-	events({
+	local watch = {
 		"TextChanged",
 		"TextChangedI",
 		"TextChangedP",
@@ -394,7 +406,11 @@ local function listen(ctx)
 		"TabEnter",
 		"TermClose",
 		"DirChanged",
-	}, function(event)
+	}
+	if vim.fn.exists("##MarkSet") == 1 then
+		watch[#watch + 1] = "MarkSet"
+	end
+	events(watch, function(event)
 		if ctx.tabs and ctx.tabs[api.nvim_get_current_tabpage()] then
 			if
 				event.event ~= "BufEnter"

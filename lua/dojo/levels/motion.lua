@@ -14,8 +14,8 @@ local function level(id, title, template, hints)
 	}
 end
 
-local function point(row, col, goal)
-	return { row = row, col = col, goal = goal }
+local function point(row, col, goal, mark)
+	return { row = row, col = col, goal = goal, mark = mark }
 end
 
 local function puzzle(name, lines, points, solution, cursor)
@@ -68,26 +68,52 @@ end, {
 
 level("1-2", "行内狙击", function(rng)
 	local kind = rng:int(1, 3)
-	local char = rng:pick({ "@", "#", "%", "Q", "Z" })
 	local names = rng:sample(words.identifiers, 5)
-	local chunks = { names[1], names[2], names[3], names[4] }
-	local text = table.concat(chunks, char)
-	local a, b, c = #chunks[1], #chunks[1] + #chunks[2] + 1, #chunks[1] + #chunks[2] + #chunks[3] + 2
-	local cols, solve, start
+	local text, points, solve
 	if kind == 1 then
-		cols, solve, start = { a, b, c }, { "f" .. char, ";", ";" }, 0
+		local char = rng:pick({ "@", "#", "%", "Q", "Z" })
+		local chunks = { names[1], names[2], names[3], names[4] }
+		text = table.concat(chunks, char)
+		local a = #chunks[1]
+		local b = a + #chunks[2] + 1
+		local c = b + #chunks[3] + 1
+		points = {
+			point(1, c, ("跳到第 3 个 %s 上（第 %d 列）。"):format(char, c + 1)),
+			point(1, b, ("反向回到第 2 个 %s 上（第 %d 列）。"):format(char, b + 1)),
+			point(1, a, ("继续反向回到第 1 个 %s 上（第 %d 列）。"):format(char, a + 1)),
+		}
+		solve = { "3f" .. char, ",", "," }
 	elseif kind == 2 then
-		cols, solve, start = { c, b, a, b }, { "F" .. char, ";", ";", "," }, #text - 1
+		local d1, d2, d3 = unpack(rng:sample({ ":", "=", "@", "#", "%" }, 3))
+		text = names[1] .. d1 .. names[2] .. d2 .. names[3] .. d3 .. names[4]
+		local a = #names[1]
+		local b = a + #names[2] + 1
+		local c = b + #names[3] + 1
+		points = {
+			point(1, a, ("跳到字符 %s 上（第 %d 列）。"):format(d1, a + 1)),
+			point(1, c - 1, ("跳到字符 %s 前一格（第 %d 列）。"):format(d3, c)),
+			point(1, b + 1, ("向左跳到字符 %s 后一格（第 %d 列）。"):format(d2, b + 2)),
+			point(1, a, ("向左回到字符 %s 上（第 %d 列）。"):format(d1, a + 1)),
+		}
+		solve = { "f" .. d1, "t" .. d3, "T" .. d2, "F" .. d1 }
 	else
-		cols, solve, start = { a - 1, b - 1, c - 1 }, { "t" .. char, ";", ";" }, 0
+		local char = rng:pick({ "@", "#", "%", "Q", "Z" })
+		local chunks = { names[1], names[2], names[3], names[4] }
+		text = table.concat(chunks, char)
+		local a = #chunks[1]
+		local b = a + #chunks[2] + 1
+		local c = b + #chunks[3] + 1
+		points = {
+			point(1, a - 1, ("跳到第 1 个 %s 前一格（第 %d 列）。"):format(char, a)),
+			point(1, b - 1, ("跳到第 2 个 %s 前一格（第 %d 列）。"):format(char, b)),
+			point(1, c - 1, ("跳到第 3 个 %s 前一格（第 %d 列）。"):format(char, c)),
+		}
+		solve = { "t" .. char, "2t" .. char, "2t" .. char }
 	end
-	local points = vim.tbl_map(function(col)
-		return point(1, col, ("用行内查找命中第 %d 列的标记（分隔字符 %s）。"):format(col + 1, char))
-	end, cols)
-	return puzzle(names[5], { text }, points, solve, { 1, start })
+	return puzzle(names[5], { text }, points, solve, { 1, 0 })
 end, {
-	"同一个字符有多个落点，可以重复上一次查找。",
-	"f/F 到字符，t/T 到字符前一格，; 继续，, 反向。",
+	"本配置把 ; 留给了选择器前缀，行内多次命中可用计数加 f/t，反向折返用 ,。",
+	"f/F 落在字符上，t/T 停在字符旁一格；停在字符前一格继续往右跳可用 2t 加字符。",
 })
 
 level("1-3", "纵向跳转", function(rng)
@@ -160,20 +186,20 @@ level("1-5", "跳转往返", function(rng)
 		lines[i] = ("%s %03d"):format(name, i)
 	end
 	local points = {
-		point(a, 0, ("到第 %d 行并设置标记 %s。"):format(a, letters[1])),
-		point(b, 0, ("到第 %d 行并设置标记 %s。"):format(b, letters[2])),
-		point(a, 0, "回到刚才的较旧位置。"),
-		point(b, 0, "回到标记 " .. letters[2] .. " 的位置。"),
+		point(a, 0, ("到第 %d 行并设置标记 %s（m + 字母）。"):format(a, letters[1]), letters[1]),
+		point(b, 0, ("到第 %d 行并设置标记 %s（m + 字母）。"):format(b, letters[2]), letters[2]),
+		point(a, 0, "回到刚才的较旧位置（跳转列表后退）。"),
+		point(b, 0, ("回到标记 %s 的位置（反引号或单引号 + 字母）。"):format(letters[2])),
 	}
 	local solve = { a .. "Gm" .. letters[1], b .. "Gm" .. letters[2], "<C-o>", "`" .. letters[2] }
 	if kind == 3 then
-		points[#points + 1] = point(a, 0, "回到标记 " .. letters[1] .. " 的位置。")
+		points[#points + 1] = point(a, 0, ("回到标记 %s 的位置（反引号或单引号 + 字母）。"):format(letters[1]))
 		solve[#solve + 1] = "'" .. letters[1]
 	end
 	return puzzle(name, lines, points, solve)
 end, {
-	"先保存落点，然后利用跳转列表或标记返回。",
-	"m 加字母留标记，反引号加字母精确返回，<C-o> 回到较旧位置。",
+	"标记相当于书签：先用 行号+G 跳到目标行，再按 m 加字母留标记（:marks 可查看）。",
+	"m 加字母留标记，反引号(`)加字母精确返回，单引号(')加字母到行首，<C-o> 回到较旧位置。",
 })
 
 level("1-B", "寻宝", function(rng)

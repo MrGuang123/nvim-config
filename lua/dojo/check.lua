@@ -42,6 +42,14 @@ function M.cursor_at(ctx, row, col)
 	return false, "光标还没到目标位置"
 end
 
+function M.mark_at(_, name, row, col)
+	local actual = api.nvim_buf_get_mark(0, name)
+	if actual[1] == row and (col == nil or actual[2] == col) then
+		return true
+	end
+	return false, "标记 " .. name .. " 还没设在目标位置"
+end
+
 function M.current_file(ctx, path)
 	local current = api.nvim_buf_get_name(0)
 	local target = vim.fs.joinpath(ctx.dir, path)
@@ -71,18 +79,26 @@ end
 function M.points(ctx)
 	local step = (ctx.step or 0) + 1
 	local point = ctx.puzzle.points[step]
-	if not point then
-		return true
-	end
-	if
-		(not point.file or M.current_file(ctx, point.file))
-		and (not point.row or M.cursor_at(ctx, point.row, point.col))
-	then
+	while point do
+		local file_ok = not point.file or M.current_file(ctx, point.file)
+		local pos_ok
+		if point.mark then
+			pos_ok = M.mark_at(ctx, point.mark, point.row, point.col)
+		else
+			pos_ok = not point.row or M.cursor_at(ctx, point.row, point.col)
+		end
+		if not (file_ok and pos_ok) then
+			break
+		end
 		ctx.step = step
 		if step == #ctx.puzzle.points then
 			return true
 		end
-		point = ctx.puzzle.points[step + 1]
+		step = step + 1
+		point = ctx.puzzle.points[step]
+	end
+	if not point then
+		return true
 	end
 	return false, point.goal
 end

@@ -23,7 +23,7 @@ function M.draw(state)
 			pool = easy
 		end
 	end
-	local id, seed = level_rng:pick(pool), level_rng:int(1, 2147483647)
+	local id, seed = level_rng:pick(pool), level_rng:seed()
 	local options = (state.cleared or 0) < 5 and { "no-hint", "blind", "one-undo" }
 		or vim.tbl_map(function(rule)
 			return rule.id

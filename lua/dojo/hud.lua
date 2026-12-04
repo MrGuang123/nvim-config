@@ -20,7 +20,10 @@ function M.hide(ctx)
 	if ctx.hud_win and api.nvim_win_is_valid(ctx.hud_win) then
 		pcall(api.nvim_win_close, ctx.hud_win, true)
 	end
-	ctx.hud_win, ctx.hud_buf, ctx.drawn = nil, nil, nil
+	if ctx.result_win and api.nvim_win_is_valid(ctx.result_win) then
+		pcall(api.nvim_win_close, ctx.result_win, true)
+	end
+	ctx.hud_win, ctx.hud_buf, ctx.result_win, ctx.drawn = nil, nil, nil, nil
 end
 
 function M.draw(ctx)
