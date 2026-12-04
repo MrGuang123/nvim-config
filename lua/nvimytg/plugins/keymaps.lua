@@ -3,12 +3,12 @@
 local Snacks = require("snacks")
 
 -- 正数往下一处引用跳，按键前可以带次数。
-vim.keymap.set({ "n", "t" }, "]]", function()
+vim.keymap.set("n", "]]", function()
 	Snacks.words.jump(vim.v.count1)
 end, { desc = "调到下一处符号引用" })
 
 -- 负数往上一处引用跳
-vim.keymap.set({ "n", "t" }, "[[", function()
+vim.keymap.set("n", "[[", function()
 	Snacks.words.jump(-vim.v.count1)
 end, { desc = "调到上一处符号引用" })
 
