@@ -25,7 +25,7 @@
 | `<leader>w` / `Ctrl+s` | 保存文件。插入模式下的 `Ctrl+s` 会先回到普通模式 |
 | `x` / `<leader>d` / `<leader>c` | 使用黑洞寄存器删除或修改，保留之前复制的内容 |
 | `<leader>p` | 粘贴最近一次普通复制的内容 |
-| `<leader>yf` / `<leader>yp` | 把当前文件的相对路径或绝对路径与行号复制到系统剪贴板 |
+| `<leader>yf` / `<leader>yp` / `<leader>yd` | 把当前文件的相对路径、绝对路径与行号，或当前行的完整诊断信息复制到系统剪贴板 |
 | `<leader>cc` | 在可视模式将选区所覆盖的整行复制为 Markdown 代码块，附文件名和起始行号 |
 | `:ToggleTheme` | 在 Solarized Osaka 与 Tokyo Night Storm 之间切换，下次启动恢复上次选择 |
 

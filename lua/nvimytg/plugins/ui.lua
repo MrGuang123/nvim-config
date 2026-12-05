@@ -169,19 +169,6 @@ local magnolia_header = {
 
 local lazygit_utils = require("nvimytg.utils.lazygit")
 local diagnostics_utils = NvimYtg.diagnostics
-local diagnostics_picker_source = {
-	layout = "diagnostics",
-	preview = diagnostics_utils.picker_preview,
-	win = {
-		list = {
-			wo = {
-				wrap = true,
-				linebreak = true,
-				breakindent = true,
-			},
-		},
-	},
-}
 
 require("snacks").setup({
 	-- 启动首页：双花苞玉兰 + 花语 + 常用入口
@@ -249,25 +236,9 @@ require("snacks").setup({
 		sources = {
 			files = { hidden = true },
 			grep = { hidden = true },
-			diagnostics = vim.deepcopy(diagnostics_picker_source),
-			diagnostics_buffer = vim.deepcopy(diagnostics_picker_source),
 		},
 		layouts = {
 			default = { layout = { width = 0.9, height = 0.9 } },
-			diagnostics = {
-				layout = {
-					backdrop = false,
-					width = 0.9,
-					height = 0.9,
-					box = "vertical",
-					border = true,
-					title = "{title} {live} {flags}",
-					title_pos = "center",
-					{ win = "input", height = 1, border = "bottom" },
-					{ win = "list", height = 0.35, border = "none" },
-					{ win = "preview", title = "{preview}", border = "top" },
-				},
-			},
 		},
 		win = {
 			input = {
@@ -303,7 +274,7 @@ require("codediff").setup({
 		line_stats = { enabled = true }, -- 文件名旁显示增加和删除的行数
 	},
 	diff = {
-		compact = true, -- 只保留改动和附近的上下文
+		compact = false, -- 显示完整文件 diff，避免与 Neovim 0.12.6 treesitter 折叠冲突
 		compact_context_lines = 8,
 		compact_sync_folds = true, -- 一侧折叠时，另一侧跟着折叠
 	},

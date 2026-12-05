@@ -68,6 +68,11 @@ map("n", "<leader>yp", NvimYtg.editor.yank_absolute_path_with_line, {
 	desc = "复制绝对路径和行号",
 })
 
+-- 复制当前行的文件路径、行号和完整诊断信息
+map("n", "<leader>yd", NvimYtg.diagnostics.yank_line, {
+	desc = "复制当前行诊断信息",
+})
+
 -- 从选区进入命令行，把选中的整行复制为 Markdown 代码块。
 map("v", "<leader>cc", ":<C-u>lua NvimYtg.editor.copy_as_codeblock()<CR>", {
 	desc = "复制选区为 Markdown 代码块",
