@@ -89,6 +89,7 @@ map("n", ";c", Snacks.picker.lsp_incoming_calls, { desc = "查看谁调用了当
 map("n", "K", vim.lsp.buf.hover, { desc = "查看文档" })
 map("n", "gK", vim.lsp.buf.signature_help, { desc = "查看函数参数" })
 map("i", "<C-k>", vim.lsp.buf.signature_help, { desc = "查看函数参数" })
+map("n", "gl", NvimYtg.diagnostics.open_float, { desc = "查看当前行诊断详情" })
 map("n", "<C-j>", function()
 	vim.diagnostic.jump({ count = 1, float = true })
 end, { desc = "调到下一条诊断" })

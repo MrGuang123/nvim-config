@@ -168,6 +168,21 @@ local magnolia_header = {
 }
 
 local lazygit_utils = require("nvimytg.utils.lazygit")
+local diagnostics_utils = NvimYtg.diagnostics
+local diagnostics_picker_source = {
+	layout = "diagnostics",
+	preview = diagnostics_utils.picker_preview,
+	win = {
+		list = {
+			wo = {
+				wrap = true,
+				linebreak = true,
+				breakindent = true,
+			},
+		},
+	},
+}
+
 require("snacks").setup({
 	-- 启动首页：双花苞玉兰 + 花语 + 常用入口
 	dashboard = {
@@ -234,9 +249,25 @@ require("snacks").setup({
 		sources = {
 			files = { hidden = true },
 			grep = { hidden = true },
+			diagnostics = vim.deepcopy(diagnostics_picker_source),
+			diagnostics_buffer = vim.deepcopy(diagnostics_picker_source),
 		},
 		layouts = {
 			default = { layout = { width = 0.9, height = 0.9 } },
+			diagnostics = {
+				layout = {
+					backdrop = false,
+					width = 0.9,
+					height = 0.9,
+					box = "vertical",
+					border = true,
+					title = "{title} {live} {flags}",
+					title_pos = "center",
+					{ win = "input", height = 1, border = "bottom" },
+					{ win = "list", height = 0.35, border = "none" },
+					{ win = "preview", title = "{preview}", border = "top" },
+				},
+			},
 		},
 		win = {
 			input = {
@@ -290,19 +321,22 @@ vim.diagnostic.config({
 	update_in_insert = false,
 	-- 按严重程度排列，让同一行的错误标记优先于警告。
 	severity_sort = true,
-	-- 在代码行尾显示诊断文字
+	-- 关闭行内虚拟行，保持代码排版稳定；详情通过 gl 浮窗或 ;e 列表查看
+	virtual_lines = false,
+	-- 在代码行尾显示简短诊断文字，过长或多行时自动省略
 	virtual_text = {
 		spacing = 4, -- 在代码和提示之间留4个空格
 		prefix = "●", -- 在提示文字前显示圆点
 		source = "if_many", -- 当前缓冲区有多个诊断来源时才显示来源名
-		-- 有规则名或诊断编号时，把它加到行尾提示的末尾
-		format = function(diagnostic)
-			local code = diagnostic.code
-			if code == nil or code == "" then
-				return diagnostic.message
-			end
-			return string.format("%s [%s]", diagnostic.message, tostring(code))
-		end,
+		format = diagnostics_utils.format_virtual_text,
+	},
+	-- gl 打开的诊断浮窗：显示来源、自动折行并限制最大宽度
+	float = {
+		border = "rounded",
+		source = true,
+		header = "",
+		wrap = true,
+		max_width = 100,
 	},
 	-- 编辑区左侧的标记复用状态栏已经在用的图标
 	signs = {
