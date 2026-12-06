@@ -27,7 +27,7 @@
 | `<leader>p` | 粘贴最近一次普通复制的内容 |
 | `<leader>yf` / `<leader>yp` / `<leader>yd` | 把当前文件的相对路径、绝对路径与行号，或当前行的完整诊断信息复制到系统剪贴板 |
 | `<leader>cc` | 在可视模式将选区所覆盖的整行复制为 Markdown 代码块，附文件名和起始行号 |
-| `<leader>kw` | 开关右上角按键浮窗。连续按同一个键时合并计数，例如连按六次 `j` 显示 `6 j` |
+| `<leader>kw` | 开关右上角按键浮窗，启动时默认开启。连续按同一个键时合并计数，例如连按六次 `j` 显示 `6 j` |
 | `:ToggleTheme` | 在 Solarized Osaka 与 Tokyo Night Storm 之间切换，下次启动恢复上次选择 |
 
 Snacks 启动页最多列出五个最近打开的文件，并提供文件查找、内容搜索、Oil、Lazygit 和快捷键速查入口。

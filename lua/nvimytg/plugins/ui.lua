@@ -136,11 +136,21 @@ require("incline").setup({
 	end,
 })
 
-require("showkeys").setup({
+local showkeys = require("showkeys")
+showkeys.setup({
 	position = "top-right",
 	maxkeys = 3,
 	show_count = true,
 	winopts = { focusable = false },
+})
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	callback = function()
+		if not require("showkeys.state").visible then
+			showkeys.open()
+		end
+	end,
+	desc = "启动时开启右上角按键浮窗",
 })
 
 local magnolia_header = {
