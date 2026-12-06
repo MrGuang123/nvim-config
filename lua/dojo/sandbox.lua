@@ -100,8 +100,18 @@ function M.clean(all, quiet)
 	end
 end
 
+local function make_sandbox_directory(path)
+	local ok, err, code = uv.fs_mkdir(path, 448)
+	if code == "ENOENT" then
+		make_sandbox_directory(vim.fs.dirname(path))
+		ok, err, code = uv.fs_mkdir(path, 448)
+	end
+	-- 并行测试可能已经创建了同一个目录。
+	assert(ok or (code == "EEXIST" and vim.fn.isdirectory(path) == 1), err)
+end
+
 function M.create(ctx)
-	vim.fn.mkdir(root, "p", 448)
+	make_sandbox_directory(root)
 	local dir, err = uv.fs_mkdtemp(vim.fs.joinpath(root, ctx.level.id .. "-XXXXXX"))
 	assert(dir, "无法创建练习目录。" .. (err or ""))
 	ctx.dir = canonical(dir)

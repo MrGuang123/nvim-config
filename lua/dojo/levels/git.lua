@@ -79,8 +79,22 @@ local function commit_steps(subjects, paths)
 		end,
 	} }
 	for i, subject in ipairs(subjects) do
+		local path = paths[i]
 		steps[#steps + 1] = {
-			keys = "2<lt><Space>c",
+			keys = "2/" .. path .. "<CR>",
+			wait = function()
+				return terminal_shows("Filter: matches for '" .. path .. "'")
+			end,
+		}
+		steps[#steps + 1] = {
+			keys = "<Space>",
+			wait = function(ctx)
+				local staged = check.command(ctx, { "git", "diff", "--cached", "--name-only" }, { refresh = 100 })
+				return staged and vim.trim(staged) == path
+			end,
+		}
+		steps[#steps + 1] = {
+			keys = "c",
 			wait = function()
 				return terminal_shows("Commit summary")
 			end,
@@ -89,9 +103,17 @@ local function commit_steps(subjects, paths)
 			keys = subject .. "<CR>",
 			wait = function(ctx)
 				local actual = check.command(ctx, { "git", "log", "-1", "--format=%s" }, { refresh = 100 })
-				return actual and vim.trim(actual) == subject and (not paths[i + 1] or terminal_shows(paths[i + 1]))
+				return actual and vim.trim(actual) == subject
 			end,
 		}
+		if paths[i + 1] then
+			steps[#steps + 1] = {
+				keys = "<Esc>",
+				wait = function()
+					return terminal_shows(paths[i + 1])
+				end,
+			}
+		end
 	end
 	steps[#steps + 1] = {
 		keys = "q",
@@ -263,7 +285,7 @@ level("7-4", "提交", { lazygit }, function(rng)
 	)
 end, {
 	"两个提交应各自包含一个文件。",
-	";g 打开 Lazygit，在文件列表用空格暂存，再按 c 输入提交信息。",
+	";g 打开 Lazygit，在文件列表用 / 筛出文件，按空格暂存，再按 c 提交。提交后按 Esc 清除筛选。",
 }, function(ctx)
 	return check.git_log(ctx, ctx.puzzle.subjects, ctx.puzzle.commits)
 end, { "git", "lazygit" })
