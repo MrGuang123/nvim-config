@@ -1,12 +1,26 @@
--- vivid提亮文字颜色，增加对比度
--- transparent让普通编辑区使用终端自己的背景
+-- 深色主题沿用终端底色，亮色主题让当前窗口和分屏使用自身的底色。
+local function apply_light_background(highlights, colors)
+	highlights.Normal.bg = colors.bg
+	highlights.NormalNC.bg = colors.bg
+end
+
 require("solarized-osaka").setup({
 	style = "vivid",
 	transparent = true,
+	on_highlights = function(highlights, colors)
+		if require("solarized-osaka.config").is_light() then
+			apply_light_background(highlights, colors)
+		end
+	end,
 })
 require("tokyonight").setup({
 	style = "storm",
 	transparent = true,
+	on_highlights = function(highlights, colors)
+		if vim.o.background == "light" then
+			apply_light_background(highlights, colors)
+		end
+	end,
 })
 
 local function apply_custom_hl()

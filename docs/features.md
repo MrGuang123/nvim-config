@@ -30,6 +30,8 @@
 | `<leader>kw` | 开关右上角按键浮窗，启动时默认开启。连续按同一个键时合并计数，例如连按六次 `j` 显示 `6 j` |
 | `:ToggleTheme` | 在 Solarized Osaka 与 Tokyo Night Storm 之间切换，下次启动恢复上次选择 |
 
+可用 `:colorscheme tokyonight-day` 或 `:colorscheme solarized-osaka-light` 临时切换到亮色主题。亮色主题的编辑区使用主题底色，深色主题的编辑区透出终端底色。
+
 Snacks 启动页最多列出五个最近打开的文件，并提供文件查找、内容搜索、Oil、Lazygit 和快捷键速查入口。
 
 界面提供相对行号、缩进参考线、标签栏和全局状态栏。状态栏展示当前模式、文件路径、Git 分支及诊断信息。Tree-sitter 提供语法高亮、折叠和缩进，编辑区也会标记 TODO、FIXME 等注释并预览颜色值。
