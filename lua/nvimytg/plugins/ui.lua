@@ -136,6 +136,13 @@ require("incline").setup({
 	end,
 })
 
+require("showkeys").setup({
+	position = "top-right",
+	maxkeys = 3,
+	show_count = true,
+	winopts = { focusable = false },
+})
+
 local magnolia_header = {
 	{ "            ▄                   \n", hl = "NvimYtgMagnoliaPetal" },
 	{ "           ▄█▄                  \n", hl = "NvimYtgMagnoliaPetal" },

@@ -21,6 +21,7 @@ map("n", ";;", Snacks.picker.resume, { desc = "恢复上次搜索" })
 map("n", ";e", Snacks.picker.diagnostics, { desc = "查看诊断" })
 map("n", ";n", Snacks.picker.notifications, { desc = "查看通知历史" })
 map("n", ";h", Snacks.picker.git_diff, { desc = "查看Git改动块" })
+map("n", "<leader>kw", "<Cmd>ShowkeysToggle<CR>", { desc = "开关右上角按键浮窗" })
 
 -- Lua字符串里\\表示一个反斜杠，四个反斜杠对应实际按两次。
 map("n", "\\\\", function()
