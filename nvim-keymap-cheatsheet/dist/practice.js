@@ -920,7 +920,7 @@
   const namedKeys = ["Shift+Tab", "Ctrl+Space", "Ctrl+\\", "Ctrl+/", "Ctrl+_", "Tab", "Enter", "Escape", "Esc", "Up", "Left", "Right", "Down", "空格"];
   for (let code = 97; code <= 122; code += 1) namedKeys.push("Ctrl+" + String.fromCharCode(code));
   namedKeys.sort((left, right) => right.length - left.length);
-  const commandAlias = { w: "write", write: "write", sp: "split", split: "split", vs: "vsplit", vsplit: "vsplit" };
+  const commandAlias = { w: "write", write: "write", sp: "split", split: "split", vs: "vsplit", vsplit: "vsplit", colo: "colorscheme" };
 
   function normalizeSpec(spec) {
     return String(spec)
@@ -963,8 +963,10 @@
 
   function commandName(raw) {
     const text = String(raw || "").trim().replace(/^[:：]\s*/, "");
-    const name = (text.split(/\s+/)[0] || "").split("/")[0];
-    return commandAlias[name] || name;
+    const [first, ...args] = text.split(/\s+/);
+    const name = first.split("/")[0];
+    const command = commandAlias[name] || name;
+    return command === "colorscheme" ? [command, ...args].join(" ") : command;
   }
 
   function isCommandKey(keys) {

@@ -674,7 +674,7 @@ function renderLibrary(raw) {
   manualFilters.replaceChildren();
   pluginIndex.hidden = activeLibrary !== "plugins";
   if (activeLibrary === "config") {
-    catalogAbout.textContent = "2026-11-28 配置快照 · Neovim 0.12.6 · 74 条全局、5 条局部、2 条命令行禁用覆盖、3 条自定义命令";
+    catalogAbout.textContent = `2026-12-06 配置快照 · Neovim 0.12.6 · ${configurationMappings.length} 条内置记录`;
   } else if (activeLibrary === "native") {
     catalogAbout.textContent = "Neovim 0.12.6 · 原生按键示例 · 完整帮助 ";
     addReferenceLink(catalogAbout, ":help quickref", "https://neovim.io/doc/user/quickref.html");

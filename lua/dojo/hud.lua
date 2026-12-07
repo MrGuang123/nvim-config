@@ -23,7 +23,8 @@ function M.hide(ctx)
 	if ctx.result_win and api.nvim_win_is_valid(ctx.result_win) then
 		pcall(api.nvim_win_close, ctx.result_win, true)
 	end
-	ctx.hud_win, ctx.hud_buf, ctx.result_win, ctx.drawn = nil, nil, nil, nil
+	ctx.hud_win, ctx.hud_buf, ctx.result_win = nil, nil, nil
+	ctx.drawn, ctx.draw_config = nil, nil
 end
 
 function M.draw(ctx)
@@ -69,24 +70,24 @@ function M.draw(ctx)
 			vim.list_extend(lines, vim.split(progress, "\n", { plain = true }))
 		end
 	end
-	if
-		ctx.drawn
-		and ctx.draw_width == width
-		and vim.deep_equal(ctx.drawn, lines)
-		and api.nvim_win_is_valid(ctx.hud_win)
-	then
-		return
-	end
 	local height = 0
 	for _, line in ipairs(lines) do
 		height = height + math.max(1, math.ceil(vim.fn.strdisplaywidth(line) / width))
 	end
 	height = math.max(1, math.min(height, math.floor(vim.o.lines * 0.45)))
 	local bottom = ctx.settings.hud == "bottomright"
+	local row = bottom and (vim.o.lines - 2) or 1
+	local showkeys = package.loaded["showkeys.state"]
+	if not bottom and showkeys and showkeys.visible and showkeys.config.position == "top-right" then
+		-- 预留按键浮窗和边框的高度，避免按键时遮住关卡目标。
+		local winopts = showkeys.config.winopts
+		local reserved_row = winopts.row + winopts.height + 2
+		row = math.min(reserved_row, math.max(1, vim.o.lines - height - 2))
+	end
 	local config = {
 		relative = "editor",
 		anchor = bottom and "SE" or "NE",
-		row = bottom and (vim.o.lines - 2) or 1,
+		row = row,
 		col = vim.o.columns - 1,
 		width = width,
 		height = height,
@@ -95,6 +96,14 @@ function M.draw(ctx)
 		focusable = false,
 		zindex = 30,
 	}
+	if
+		ctx.drawn
+		and vim.deep_equal(ctx.drawn, lines)
+		and vim.deep_equal(ctx.draw_config, config)
+		and api.nvim_win_is_valid(ctx.hud_win)
+	then
+		return
+	end
 	if not ctx.hud_win or not api.nvim_win_is_valid(ctx.hud_win) then
 		ctx.hud_buf = new_buffer()
 		ctx.hud_win = api.nvim_open_win(ctx.hud_buf, false, config)
@@ -103,7 +112,7 @@ function M.draw(ctx)
 		api.nvim_win_set_config(ctx.hud_win, config)
 	end
 	set_lines(ctx.hud_buf, lines)
-	ctx.drawn, ctx.draw_width = lines, width
+	ctx.drawn, ctx.draw_config = lines, config
 end
 
 function M.panel(title, lines, actions, on_close)

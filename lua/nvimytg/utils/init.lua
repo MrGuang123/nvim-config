@@ -6,4 +6,5 @@ return {
   lualine = require("nvimytg.utils.lualine"),
   cheatsheet = require("nvimytg.utils.cheatsheet"),
   whichkey = require("nvimytg.utils.whichkey"),
+  diagnostics = require("nvimytg.utils.diagnostics"),
 }

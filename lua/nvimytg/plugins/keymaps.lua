@@ -21,6 +21,7 @@ map("n", ";;", Snacks.picker.resume, { desc = "恢复上次搜索" })
 map("n", ";e", Snacks.picker.diagnostics, { desc = "查看诊断" })
 map("n", ";n", Snacks.picker.notifications, { desc = "查看通知历史" })
 map("n", ";h", Snacks.picker.git_diff, { desc = "查看Git改动块" })
+map("n", "<leader>kw", "<Cmd>ShowkeysToggle<CR>", { desc = "开关右上角按键浮窗" })
 
 -- Lua字符串里\\表示一个反斜杠，四个反斜杠对应实际按两次。
 map("n", "\\\\", function()
@@ -89,6 +90,7 @@ map("n", ";c", Snacks.picker.lsp_incoming_calls, { desc = "查看谁调用了当
 map("n", "K", vim.lsp.buf.hover, { desc = "查看文档" })
 map("n", "gK", vim.lsp.buf.signature_help, { desc = "查看函数参数" })
 map("i", "<C-k>", vim.lsp.buf.signature_help, { desc = "查看函数参数" })
+map("n", "gl", NvimYtg.diagnostics.open_float, { desc = "查看当前行诊断详情" })
 map("n", "<C-j>", function()
 	vim.diagnostic.jump({ count = 1, float = true })
 end, { desc = "调到下一条诊断" })

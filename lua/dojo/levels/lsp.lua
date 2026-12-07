@@ -388,7 +388,7 @@ level(
 			{ ["orders.ts"] = initial, ["orders.test.mjs"] = tests },
 			"orders.ts",
 			{ 1, #"export function " },
-			("将 oldTotal 重命名为 %s，提取并导出 %s，实现金额乘以 %d，保留 number 签名，通过诊断和 node --test。"):format(
+			("将 oldTotal 重命名为 %s，提取并导出 %s，实现金额乘以 %d，保留 number 签名，通过诊断和项目测试。"):format(
 				method,
 				helper,
 				extra
@@ -400,7 +400,7 @@ level(
 	end,
 	{
 		"从测试提取行为，再把重复的金额逻辑放进公共函数。",
-		"可以先用 <leader>cr 重命名，再用代码操作或文本编辑提取函数。保存后运行项目测试。",
+		"可以先用 <leader>cr 重命名，再用代码操作或文本编辑提取函数。保存后可运行 node --experimental-strip-types --test。",
 	},
 	function(ctx)
 		local source = check.text(ctx, "orders.ts", true)
@@ -411,7 +411,7 @@ level(
 		if not ok then
 			return ok, why
 		end
-		return check.command_ok(ctx, { "node", "--test" })
+		return check.command_ok(ctx, { "node", "--experimental-strip-types", "--test" })
 	end
 )
 

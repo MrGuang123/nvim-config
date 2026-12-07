@@ -6,6 +6,7 @@ vim.pack.add({
 	{ src = "https://github.com/rachartier/tiny-cmdline.nvim" },
 	{ src = "https://github.com/nvim-lualine/lualine.nvim" },
 	{ src = "https://github.com/b0o/incline.nvim" },
+	{ src = "https://github.com/nvzone/showkeys" },
 	{ src = "https://github.com/folke/snacks.nvim" },
 	{ src = "https://github.com/stevearc/oil.nvim" },
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
@@ -23,6 +24,7 @@ vim.pack.add({
 	{ src = "https://github.com/esmuellert/codediff.nvim" },
 	{ src = "https://github.com/linrongbin16/gitlinker.nvim" },
 	{ src = "https://github.com/folke/which-key.nvim" },
+	{ src = "https://github.com/windwp/nvim-ts-autotag", version = "d7220b55e16ed3c04e88086256def5d282429493" },
 })
 
 -- 插件可用之后，再执行这一组见面的setup()

@@ -7,6 +7,7 @@ require("blink.cmp").setup({
 
 	keymap = {
 		preset = "enter", -- 回车接受已选中的候选
+		["<CR>"] = { "accept", require("nvimytg.utils.tag_newline").split, "fallback" },
 		-- ["<C-y>"] = { "select_and_accept", "fallback" },
 	},
 
@@ -57,6 +58,13 @@ require("mini.pairs").setup({
 		insert = true, -- 写代码时自动补上右括号或结束引号
 		command = true, -- 输入:lua等命令时也自动配对
 		terminal = false, -- 内置终端里的按键交给shell或正在运行的程序
+	},
+})
+require("nvim-ts-autotag").setup({
+	opts = {
+		enable_close = true,
+		enable_rename = false,
+		enable_close_on_slash = false,
 	},
 })
 

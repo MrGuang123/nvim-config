@@ -1,12 +1,26 @@
--- vivid提亮文字颜色，增加对比度
--- transparent让普通编辑区使用终端自己的背景
+-- 深色主题沿用终端底色，亮色主题让当前窗口和分屏使用自身的底色。
+local function apply_light_background(highlights, colors)
+	highlights.Normal.bg = colors.bg
+	highlights.NormalNC.bg = colors.bg
+end
+
 require("solarized-osaka").setup({
 	style = "vivid",
 	transparent = true,
+	on_highlights = function(highlights, colors)
+		if require("solarized-osaka.config").is_light() then
+			apply_light_background(highlights, colors)
+		end
+	end,
 })
 require("tokyonight").setup({
 	style = "storm",
 	transparent = true,
+	on_highlights = function(highlights, colors)
+		if vim.o.background == "light" then
+			apply_light_background(highlights, colors)
+		end
+	end,
 })
 
 local function apply_custom_hl()
@@ -136,6 +150,23 @@ require("incline").setup({
 	end,
 })
 
+local showkeys = require("showkeys")
+showkeys.setup({
+	position = "top-right",
+	maxkeys = 3,
+	show_count = true,
+	winopts = { focusable = false },
+})
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	callback = function()
+		if not require("showkeys.state").visible then
+			showkeys.open()
+		end
+	end,
+	desc = "启动时开启右上角按键浮窗",
+})
+
 local magnolia_header = {
 	{ "            ▄                   \n", hl = "NvimYtgMagnoliaPetal" },
 	{ "           ▄█▄                  \n", hl = "NvimYtgMagnoliaPetal" },
@@ -168,6 +199,8 @@ local magnolia_header = {
 }
 
 local lazygit_utils = require("nvimytg.utils.lazygit")
+local diagnostics_utils = NvimYtg.diagnostics
+
 require("snacks").setup({
 	-- 启动首页：双花苞玉兰 + 花语 + 常用入口
 	dashboard = {
@@ -272,7 +305,7 @@ require("codediff").setup({
 		line_stats = { enabled = true }, -- 文件名旁显示增加和删除的行数
 	},
 	diff = {
-		compact = true, -- 只保留改动和附近的上下文
+		compact = false, -- 显示完整文件 diff，避免与 Neovim 0.12.6 treesitter 折叠冲突
 		compact_context_lines = 8,
 		compact_sync_folds = true, -- 一侧折叠时，另一侧跟着折叠
 	},
@@ -290,19 +323,22 @@ vim.diagnostic.config({
 	update_in_insert = false,
 	-- 按严重程度排列，让同一行的错误标记优先于警告。
 	severity_sort = true,
-	-- 在代码行尾显示诊断文字
+	-- 关闭行内虚拟行，保持代码排版稳定；详情通过 gl 浮窗或 ;e 列表查看
+	virtual_lines = false,
+	-- 在代码行尾显示简短诊断文字，过长或多行时自动省略
 	virtual_text = {
 		spacing = 4, -- 在代码和提示之间留4个空格
 		prefix = "●", -- 在提示文字前显示圆点
 		source = "if_many", -- 当前缓冲区有多个诊断来源时才显示来源名
-		-- 有规则名或诊断编号时，把它加到行尾提示的末尾
-		format = function(diagnostic)
-			local code = diagnostic.code
-			if code == nil or code == "" then
-				return diagnostic.message
-			end
-			return string.format("%s [%s]", diagnostic.message, tostring(code))
-		end,
+		format = diagnostics_utils.format_virtual_text,
+	},
+	-- gl 打开的诊断浮窗：显示来源、自动折行并限制最大宽度
+	float = {
+		border = "rounded",
+		source = true,
+		header = "",
+		wrap = true,
+		max_width = 100,
 	},
 	-- 编辑区左侧的标记复用状态栏已经在用的图标
 	signs = {

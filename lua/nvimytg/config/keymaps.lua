@@ -40,6 +40,9 @@ map("n", "sk", "<C-w>k")
 map("n", "sl", "<C-w>l")
 map("n", "sc", "<C-w>c", { desc = "关闭当前窗口" })
 
+-- Blink 没有取消补全时，回退到这条插入模式映射。
+map("i", "<C-e>", "<End>", { desc = "跳到行尾" })
+
 -- Ctrl-o 原本就能回到较旧的跳转位置。用Ctrl-m前往较新的位置。
 map("n", "<C-m>", "<C-i>")
 -- o 在下方新开行，O 在上方新开行
@@ -63,6 +66,11 @@ map("n", "<leader>yf", NvimYtg.editor.yank_relative_path_with_line, {
 -- 复制当前文件的绝对路径和行号
 map("n", "<leader>yp", NvimYtg.editor.yank_absolute_path_with_line, {
 	desc = "复制绝对路径和行号",
+})
+
+-- 复制当前行的文件路径、行号和完整诊断信息
+map("n", "<leader>yd", NvimYtg.diagnostics.yank_line, {
+	desc = "复制当前行诊断信息",
 })
 
 -- 从选区进入命令行，把选中的整行复制为 Markdown 代码块。
