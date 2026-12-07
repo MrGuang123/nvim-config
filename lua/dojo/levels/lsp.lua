@@ -396,6 +396,11 @@ level(
 			{ ["orders.ts"] = target },
 			words.replace(target) .. ":w<CR>"
 		)
+		p.guide = {
+			("1. 用 <leader>cr 将 oldTotal 重命名为 %s"):format(method),
+			("2. 提取并导出函数 %s(amount: number): number（返回 amount * %d）"):format(helper, extra),
+			"3. 保存（:w），确保无错误诊断并通过测试",
+		}
 		return p
 	end,
 	{

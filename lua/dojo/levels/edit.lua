@@ -221,7 +221,7 @@ level("2-B", "数据整形", function(rng)
 		lit(lookup),
 		lit(expression)
 	)
-	return puzzle(
+	local p = puzzle(
 		fields[1] .. ".txt",
 		source,
 		output,
@@ -231,6 +231,14 @@ level("2-B", "数据整形", function(rng)
 		),
 		solve
 	)
+	p.guide = {
+		("1. 排序数据行：:2,%dsort<CR>"):format(last),
+		("2. 改首尾：第 1 行改为 enum %s {，末行改为 }"):format(name),
+		("3. 第 2 行录宏：qa^df:xf\"cf: = <Esc>f}C,<Esc>jq，再 %d@a"):format(#fields - 1),
+		("4. 复制第 2-%d 行：:2,%dy<CR>，文末空行写 const lookup = {，p 粘贴，末行补 }"):format(last, last),
+		("5. 粘贴首行录宏：qb^yiwf<Space>C: %s.<C-r>0,<Esc>jq，再 %d@b"):format(name, #fields - 1),
+	}
+	return p
 end, {
 	"先对记录排序，再把每条记录提取成键和值。",
 	"可以用范围加 :sort 排序，用替换捕获组复用键和值。",

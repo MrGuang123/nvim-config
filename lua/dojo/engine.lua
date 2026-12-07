@@ -521,6 +521,7 @@ local function begin(level, seed, rules, flow, test)
 			M.quit()
 		end
 	end
+	local settings = store.settings()
 	local ctx = {
 		level = level,
 		seed = seed,
@@ -528,7 +529,8 @@ local function begin(level, seed, rules, flow, test)
 		flow = flow,
 		test = test,
 		created = uv.hrtime(),
-		settings = store.settings(),
+		settings = settings,
+		show_guide = settings.guide ~= false,
 		processes = {},
 		hints = 0,
 		keys = 0,
@@ -626,6 +628,18 @@ function M.keep()
 	else
 		notify("当前没有可另存的练习代码。")
 	end
+end
+
+function M.toggle_guide()
+	local ctx = active
+	if not ctx or ctx.result then
+		return notify("进入关卡后可以切换参考面板。")
+	end
+	if ctx.rules and ctx.rules["no-hint"] then
+		return notify("本局词缀已关闭提示与参考面板。")
+	end
+	ctx.show_guide = not ctx.show_guide
+	hud.draw(ctx)
 end
 
 function M.hint()

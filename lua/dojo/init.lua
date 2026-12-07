@@ -2,6 +2,7 @@ local M = {}
 
 local commands = {
 	"clean",
+	"guide",
 	"daily",
 	"hint",
 	"keep",
@@ -25,11 +26,13 @@ function M.complete(arg, line)
 			clean = { "all" },
 			track = { "on", "off" },
 			test = { "fast" },
-			set = { "hud", "debounce", "review_limit", "keep_limit" },
+			set = { "hud", "guide", "debounce", "review_limit", "keep_limit" },
 		})[words[2]] or {}
 	end
 	if words[2] == "set" and words[3] == "hud" and (#words > 3 or line:match("%s$")) then
 		candidates = { "topright", "bottomright" }
+	elseif words[2] == "set" and words[3] == "guide" and (#words > 3 or line:match("%s$")) then
+		candidates = { "on", "off" }
 	end
 	return vim.tbl_filter(function(item)
 		return vim.startswith(item, arg)
@@ -64,6 +67,8 @@ local function dispatch(args)
 		require("dojo.menu").stats()
 	elseif cmd == "hint" or cmd == "restart" or cmd == "keep" or cmd == "quit" then
 		engine[cmd]()
+	elseif cmd == "guide" then
+		engine.toggle_guide()
 	elseif cmd == "clean" and (#args == 1 or (#args == 2 and args[2] == "all")) then
 		require("dojo.sandbox").clean(args[2] == "all")
 	else

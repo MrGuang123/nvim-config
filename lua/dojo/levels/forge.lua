@@ -23,6 +23,8 @@ local function forge(goal, code, initial, verify, extra)
 	data.files["forge.lua"] = initial
 	data.open, data.goal, data.solution, data.spec =
 		"forge.lua", goal, words.replace(code), { lhs = data.lhs, verify = verify }
+	data.preview = { ["forge.lua"] = code }
+	data.guide = { "参考下方「目标结果」实现 forge.lua，保存或编辑后自动验证。" }
 	return data
 end
 

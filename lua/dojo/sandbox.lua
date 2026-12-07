@@ -160,6 +160,12 @@ local function protect_buffer(ctx, buf)
 		ctx.buffers[buf] = true
 		vim.bo[buf].swapfile = false
 		vim.bo[buf].undofile = false
+		if not ctx.test and not vim.b[buf].dojo_guide_map then
+			vim.b[buf].dojo_guide_map = true
+			vim.keymap.set("n", "<leader>?", function()
+				require("dojo.engine").toggle_guide()
+			end, { buffer = buf, desc = "显隐 Dojo 参考面板" })
+		end
 		if ctx.on_buffer then
 			ctx.on_buffer(buf)
 		end

@@ -1,7 +1,7 @@
 local M = {}
 local uv = vim.uv
 local root = vim.fs.joinpath(vim.fn.stdpath("state"), "dojo")
-local defaults = { hud = "topright", debounce = 200, review_limit = 5, keep_limit = 20 }
+local defaults = { hud = "topright", guide = true, debounce = 200, review_limit = 5, keep_limit = 20 }
 local version = 1
 
 local function empty_save()
@@ -99,9 +99,18 @@ function M.set(option, value)
 			)
 			return
 		end
+	elseif option == "guide" then
+		if value == "on" or value == "true" then
+			parsed = true
+		elseif value == "off" or value == "false" then
+			parsed = false
+		else
+			vim.notify("Dojo：guide 需要设置为 on 或 off。", vim.log.levels.WARN)
+			return
+		end
 	elseif option ~= "hud" or (value ~= "topright" and value ~= "bottomright") then
 		vim.notify(
-			"Dojo：使用 :Dojo set hud topright，或设置 debounce、review_limit、keep_limit。",
+			"Dojo：使用 :Dojo set hud topright、:Dojo set guide on|off，或设置 debounce、review_limit、keep_limit。",
 			vim.log.levels.WARN
 		)
 		return
