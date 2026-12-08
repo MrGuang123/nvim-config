@@ -533,10 +533,50 @@ kbd.key-modifier {
 
 .mapping-details { margin-block-start: 0.18rem; font-size: 0.875rem; }
 .mapping-details summary { width: fit-content; cursor: pointer; color: var(--muted); }
+.mapping-details.has-guide > summary { color: color-mix(in srgb, var(--accent-text) 78%, var(--muted)); }
 .mapping-details summary:hover { color: var(--accent-text); }
 .mapping-details p { margin: 0.25rem 0; overflow-wrap: anywhere; }
 .mapping-details code { color: var(--accent-2-text); font-family: var(--mono); overflow-wrap: anywhere; }
 .mapping-details a { display: inline-block; margin-inline-end: 0.65rem; }
+
+.mapping-guide { margin: 0.4rem 0 0; display: grid; gap: 0.35rem; }
+.guide-item {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.55rem;
+  align-items: baseline;
+}
+.guide-item dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.guide-item[data-field="note"] dt { color: var(--warn-text); }
+.guide-item[data-field="compare"] dt { color: var(--accent-2-text); }
+.guide-item dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.guide-item dd.guide-example {
+  padding: 0.32rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+.mapping-guide + .mapping-meta {
+  margin-block-start: 0.45rem;
+  padding-block-start: 0.35rem;
+  border-block-start: 1px dashed var(--line);
+  color: var(--muted);
+}
 
 mark {
   padding-inline: 0.07em;
@@ -861,6 +901,7 @@ mark {
   .shortcut > :not(.shortcut-actions) { grid-column: 1; }
   .shortcut-actions { grid-column: 2; grid-row: 1 / span 3; justify-content: end; }
   .custom-shortcut > .shortcut-actions { grid-column: 1 / -1; grid-row: auto; justify-content: start; }
+  .guide-item { grid-template-columns: minmax(0, 1fr); gap: 0.12rem; }
 }
 
 @media (max-width: 28rem) {

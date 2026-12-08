@@ -13,6 +13,22 @@ const shortcuts = Object.values(libraryEntries).flat();
 const preferred = ["save-control", "find-file", "grep-content", "terminal", "git-diff", "copy-code", "open-package", "lazygit"];
 const legacyCategories = { "文件": "文件与缓冲区", "编辑": "编辑与寄存器", "终端": "终端与消息组织", "Git": "Git 与差异" };
 const categoryOf = ({ category }) => legacyCategories[category] || category;
+const guideFields = [
+  ["when", "何时生效"],
+  ["example", "效果示例"],
+  ["tryIt", "怎么试"],
+  ["compare", "区别对比"],
+  ["note", "注意"],
+];
+
+function guideTexts(entry) {
+  if (!entry.guide) return [];
+  return guideFields.map(([key]) => entry.guide[key]).filter(Boolean);
+}
+
+function matchesPattern(text, pattern) {
+  return Boolean(pattern && text && new RegExp(pattern.source, "iu").test(text));
+}
 
 const query = document.querySelector("#query");
 const clearButton = document.querySelector("#clear-query");
@@ -475,45 +491,78 @@ function makeShortcut(shortcut, compact = false, pattern) {
     appendHighlighted(description, shortcut.description, pattern);
     info.append(description);
   }
-  if (shortcut.location) {
+  if (shortcut.location || shortcut.guide) {
     const detail = document.createElement("details");
     detail.className = "mapping-details";
-    detail.open = openDetails.has(shortcut.id);
+    const hasGuide = guideTexts(shortcut).length > 0;
+    if (hasGuide) detail.classList.add("has-guide");
+    const autoOpen = Boolean(pattern && guideTexts(shortcut).some((text) => matchesPattern(text, pattern)));
+    let suppressAutoToggle = autoOpen && !openDetails.has(shortcut.id);
+    detail.open = openDetails.has(shortcut.id) || autoOpen;
     detail.addEventListener("toggle", () => {
       if (!detail.isConnected) return;
+      if (suppressAutoToggle) {
+        suppressAutoToggle = false;
+        if (detail.open) return;
+      }
       if (detail.open) openDetails.add(shortcut.id);
       else openDetails.delete(shortcut.id);
     });
     const label = document.createElement("summary");
-    label.textContent = "来源与条件";
-    const source = document.createElement("p");
-    source.textContent = shortcut.source + " · " + shortcut.location;
-    const command = document.createElement("code");
-    appendHighlighted(command, shortcut.command ?? "", pattern);
-    detail.append(label, source, command);
+    label.textContent = hasGuide ? "用法与来源" : "来源与条件";
+    detail.append(label);
+    if (hasGuide) {
+      const guideList = document.createElement("dl");
+      guideList.className = "mapping-guide";
+      for (const [fieldKey, fieldLabel] of guideFields) {
+        const value = shortcut.guide[fieldKey];
+        if (!value) continue;
+        const item = document.createElement("div");
+        item.className = "guide-item";
+        item.dataset.field = fieldKey;
+        const term = document.createElement("dt");
+        term.textContent = fieldLabel;
+        const desc = document.createElement("dd");
+        if (fieldKey === "example") desc.className = "guide-example";
+        appendHighlighted(desc, value, pattern);
+        item.append(term, desc);
+        guideList.append(item);
+      }
+      detail.append(guideList);
+    }
+    const meta = document.createElement("div");
+    meta.className = "mapping-meta";
+    if (shortcut.location) {
+      const source = document.createElement("p");
+      source.textContent = shortcut.source + " · " + shortcut.location;
+      const command = document.createElement("code");
+      appendHighlighted(command, shortcut.command ?? "", pattern);
+      meta.append(source, command);
+    }
     if (shortcut.runtime) {
       const status = document.createElement("p");
       status.textContent = "运行态 · " + shortcut.runtime;
-      detail.append(status);
+      meta.append(status);
     }
     if (shortcut.practice) {
       const link = document.createElement("a");
       link.textContent = "相关练习";
       link.href = shortcut.practice === "incident" ? "./practice.html?play=incident" : "./practice.html?level=" + shortcut.practice;
-      detail.append(link);
+      meta.append(link);
     }
     if (shortcut.source === "Neovim 0.12.6") {
       const file = shortcut.helpFile || shortcut.location.split(".txt")[0] + ".txt";
-      addReferenceLink(detail, "打开原生帮助", "https://neovim.io/doc/user/" + file.replace(/\.txt$/, ".html"));
+      addReferenceLink(meta, "打开原生帮助", "https://neovim.io/doc/user/" + file.replace(/\.txt$/, ".html"));
     }
     if (shortcut.plugin) {
       const plugin = installedPlugins.find(({ name }) => name === shortcut.plugin);
-      if (plugin) addReferenceLink(detail, "打开锁定版本来源", plugin.src + "/blob/" + plugin.rev + "/" + shortcut.location.split(":")[0]);
+      if (plugin) addReferenceLink(meta, "打开锁定版本来源", plugin.src + "/blob/" + plugin.rev + "/" + shortcut.location.split(":")[0]);
     }
     if (["git-diff","find-file","grep-content","save-control","terminal-hide","native-repeat","go-definition","go-references",
       "signature-normal","native-visual-line","copy-code","native-ciquote","vertical-split","save-leader","codediff-select","oil-parent"].includes(shortcut.id)) {
-      addReferenceLink(detail, "练这一题", "./practice.html?play=quiz&skill=" + shortcut.id);
+      addReferenceLink(meta, "练这一题", "./practice.html?play=quiz&skill=" + shortcut.id);
     }
+    detail.append(meta);
     info.append(detail);
   }
 
@@ -612,6 +661,7 @@ function rank(entry, raw, key) {
   if (entry.title?.toLowerCase().includes(needle)) return 3;
   if ([categoryOf(entry), entry.category, entry.plugin, entry.scope, entry.mode].some((field) => field?.toLowerCase().includes(needle))) return 4;
   if ([entry.command, entry.description].some((field) => field?.toLowerCase().includes(needle))) return 5;
+  if (guideTexts(entry).some((field) => field.toLowerCase().includes(needle))) return 5.5;
   if ((raw.length >= 3 || /[/.:]/.test(raw)) && entry.location?.toLowerCase().includes(needle)) return 6;
   return Infinity;
 }
@@ -676,7 +726,7 @@ function renderLibrary(raw) {
   if (activeLibrary === "config") {
     catalogAbout.textContent = `2026-12-06 配置快照 · Neovim 0.12.6 · ${configurationMappings.length} 条内置记录`;
   } else if (activeLibrary === "native") {
-    catalogAbout.textContent = "Neovim 0.12.6 · 原生按键示例 · 完整帮助 ";
+    catalogAbout.textContent = `Neovim 0.12.6 · 日常高频原生快捷键（${referenceMappings.length} 条）· 完整帮助 `;
     addReferenceLink(catalogAbout, ":help quickref", "https://neovim.io/doc/user/quickref.html");
     addReferenceLink(catalogAbout, ":help index", "https://neovim.io/doc/user/index.html");
     librarySelect(manualFilters, "按模式", [["", "全部模式"], ...Object.entries(nativeModes)], activeMode, (value) => { activeMode = value; });
