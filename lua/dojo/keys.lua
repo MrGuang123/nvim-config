@@ -57,10 +57,52 @@ local function observe(ctx, key, mode)
 	end
 end
 
+-- which-key 弹窗期间会用 getchar 读走真实按键，结束时再用带 t 标志的 feedkeys
+-- 把整串按键重放回去；on_key 会把重放内容当成“键入”再报一次。这里记下重放
+-- 的按键，计数时跳过，避免 yy、<leader>dd 之类被重复统计。
+local replay_ctx
+
+local function hook_which_key(ctx)
+	replay_ctx = ctx
+	local State = package.loaded["which-key.state"]
+	if type(State) ~= "table" or type(State.execute) ~= "function" or State.__dojo_execute then
+		return
+	end
+	local execute = State.execute
+	State.__dojo_execute = execute
+	State.execute = function(...)
+		local feedkeys = vim.api.nvim_feedkeys
+		vim.api.nvim_feedkeys = function(raw, mode, escape)
+			if replay_ctx and type(raw) == "string" and type(mode) == "string" and mode:find("t", 1, true) then
+				vim.list_extend(replay_ctx.replay, M.tokens(raw))
+			end
+			return feedkeys(raw, mode, escape)
+		end
+		local result = { pcall(execute, ...) }
+		vim.api.nvim_feedkeys = feedkeys
+		if not result[1] then
+			error(result[2], 0)
+		end
+		return unpack(result, 2)
+	end
+end
+
+local function unhook_which_key(ctx)
+	if replay_ctx ~= ctx then
+		return
+	end
+	replay_ctx = nil
+	local State = package.loaded["which-key.state"]
+	if type(State) == "table" and State.__dojo_execute then
+		State.execute, State.__dojo_execute = State.__dojo_execute, nil
+	end
+end
+
 function M.start(ctx)
 	ctx.input, ctx.bad, ctx.repeat_count, ctx.keys = {}, 0, 0, 0
-	ctx.edit_keys = {}
+	ctx.edit_keys, ctx.replay = {}, {}
 	ctx.namespace = vim.api.nvim_create_namespace("dojo")
+	hook_which_key(ctx)
 	vim.on_key(function(key, typed)
 		if typed == "" or not ctx.started or ctx.result or not ctx.tabs[vim.api.nvim_get_current_tabpage()] then
 			return
@@ -68,6 +110,11 @@ function M.start(ctx)
 		local mode = vim.api.nvim_get_mode().mode:sub(1, 1)
 		local block = false
 		for _, physical in ipairs(M.tokens(typed)) do
+			if ctx.replay[1] == physical then
+				table.remove(ctx.replay, 1)
+				goto continue
+			end
+			ctx.replay = {}
 			ctx.keys = ctx.keys + 1
 			ctx.input[ctx.keys] = physical
 			observe(ctx, physical, mode)
@@ -83,6 +130,7 @@ function M.start(ctx)
 					block = ctx.undos > 1
 				end
 			end
+			::continue::
 		end
 		if block then
 			return ""
@@ -116,6 +164,7 @@ function M.edit(ctx, event)
 end
 
 function M.stop(ctx)
+	unhook_which_key(ctx)
 	if ctx.namespace then
 		vim.on_key(nil, ctx.namespace)
 		for buf in pairs(ctx.buffers or {}) do
